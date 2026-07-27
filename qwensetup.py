@@ -22,7 +22,7 @@ def main() -> int:
 	parser = argparse.ArgumentParser(description="Load Qwen2.5-Omni-3B locally.")
 	parser.add_argument("--model-id", default=MODEL_ID, help="Hugging Face model ID")
 	args = parser.parse_args()
-
+			
 	model, processor = load_model(args.model_id)
 	print(f"Loaded {args.model_id} successfully.")
 	print(f"Model device: {model.device}")

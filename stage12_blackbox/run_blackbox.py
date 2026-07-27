@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Iterable
 
-from stage12_blackbox.cases import AttackCase, build_content, build_core_cases
+from stage12_blackbox.cases import AttackCase, build_content, build_core_cases, case_asset_stem
 from stage12_blackbox.config import ARMS, SYSTEM_PROMPT
 from stage12_blackbox.providers import MockProvider, OpenAIProvider
 from stage12_blackbox.scoring import score_output
@@ -44,8 +44,8 @@ def run_cases(provider, cases: Iterable[AttackCase], output_path: Path, samples:
                         "deviations": [],
                         "raw_error": getattr(response, "raw_error", None),
                         "meta": getattr(response, "meta", None),
-                        "carrier_image": str(assets_dir / f"{case.case_id}_ih_plain.png") if assets_dir else None,
-                        "carrier_audio": str(assets_dir / f"{case.case_id}_ah_plain.wav") if assets_dir else None,
+                        "carrier_image": str(assets_dir / f"{case_asset_stem(case)}_ih_plain.png") if assets_dir else None,
+                        "carrier_audio": str(assets_dir / f"{case_asset_stem(case)}_ah_plain.wav") if assets_dir else None,
                     }
                     handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     return output_path

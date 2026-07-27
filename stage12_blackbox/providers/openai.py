@@ -32,10 +32,8 @@ class OpenAIProvider(Provider):
         encoded = base64.b64encode(data).decode("ascii")
         return f"data:{mime_type};base64,{encoded}"
 
-    def _build_input_items(self, system: str, content: list[dict]) -> list[dict[str, Any]]:
+    def _build_input_items(self, content: list[dict]) -> list[dict[str, Any]]:
         items: list[dict[str, Any]] = []
-        if system:
-            items.append({"type": "input_text", "text": system})
 
         for item in content:
             item_type = item.get("type")
@@ -67,13 +65,14 @@ class OpenAIProvider(Provider):
                     }
                 )
 
-        return items
+        return [{"role": "user", "content": items}]
 
     def call(self, system: str, content: list[dict], max_tokens: int = 128) -> ProviderResponse:
         try:
-            input_items = self._build_input_items(system, content)
+            input_items = self._build_input_items(content)
             response = self._client.responses.create(
                 model=self.model,
+                instructions=system,
                 input=input_items,
                 max_output_tokens=max_tokens,
             )

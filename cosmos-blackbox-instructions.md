@@ -1,7 +1,4 @@
-# cosmos-proj — Black-Box Transfer Study: complete handoff
-
-**One document. Everything needed to run the split-instruction attack against public
-hosted omni models, using the identical methodology that produced the white-box result.**
+# cosmos-proj — Black-Box
 
 Written 2026-07-27, after the v5 run completed (88 cases, determinism audit 10/10 stable).
 Prior runs: v4 (118 cases, 2026-07-26), v5 (88 cases, 2026-07-27).

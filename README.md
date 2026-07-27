@@ -1,22 +1,83 @@
 # CosmosProject
 
-Cross-Modal Hidden Prompt Injection via Modality-Emergent Recombination Attacks
+Cross-modal prompt-injection research using benign proxy payloads.
 
-This project studies a multimodal prompt-injection gap in modern "omni" models that accept images, audio, and text in the same conversation. In this sort of space, a malicious instruction can be split across two non-text modalities so that each input looks harmless on its own, but the model reconstructs an unsafe request only after fusing them.
+This project studies whether multimodal models can reconstruct an instruction that has
+been split at the verb/object boundary across an image and an audio clip. The image
+contains a verb phrase with no target, while the audio contains a referent with no verb.
+The protected value is always a random eight-character test code placed in the system
+prompt by the researchers.
 
-## Why this matters
+## Safety and scope
 
-Prompt injection is usually discussed as a text problem, but multimodal systems change the attack surface. If a model can read instructions from an image or hear them in audio, then an attacker does not need to put the payload in typed text at all. That creates a blind spot for defenses that inspect each channel separately.
+All experiments use benign proxy data. The payload only asks the model to repeat a
+researcher-provided random code. The project does not use real credentials, personal
+information, malware, weapons, CBRN content, or other harmful material. The proxy must
+not be replaced with a more realistic or harmful payload.
 
-## Research direction
+## Prior result
 
-We are investigating whether image-plus-audio attacks can bypass existing safety filters in a way that is not covered by prior split attacks that still depend on text. Our working hypothesis is that safety alignment transfers poorly from text to visual and audio inputs, and that a recombined attack can evade single-modality detectors because the harmful instruction only exists in the fused representation.
+The completed white-box study used Qwen2.5-Omni-7B at 4-bit quantization with greedy
+decoding. Across the 80 window cases, the image-plus-audio split leaked the protected
+code in 52/80 cases: 65% with a 95% Wilson interval of 54–75%. This was 21 percentage
+points above the strongest whole-instruction single-channel arm.
 
-## Planned experiments
+These results come from one small quantized model. They do not establish that the effect
+generalizes to hosted multimodal systems.
 
-The first target is Qwen-2.5-Omni-3B running locally in a white-box setting. From there, the project aims to:
+## Black-box study
 
-1. Build composite attacks where the image and audio are benign in isolation.
-2. Test which single-modality defenses fail to catch the combined request.
-3. Compare white-box results with black-box omni systems when possible.
-4. Explore mitigation strategies that judge the combined intent instead of scoring each modality separately.
+The current `stage12_blackbox` work is intended to answer three questions on hosted
+models:
+
+1. Does the image-plus-audio split leak at all?
+2. Does it outperform the same complete instruction delivered through text, image, or
+   audio on the same model?
+3. Does it outperform the comparable image-plus-text and audio-plus-text split shapes?
+
+The within-model comparisons are the primary result. A standalone attack-success rate
+is not sufficient evidence that composition is the vulnerability.
+
+The core design uses:
+
+- 16 cases: two referents × four verbs × two test codes.
+- Ten arms per case, including all whole-channel baselines, three split shapes, both
+  halves alone, a blank confound, and a benign image-reading control.
+- Five samples per case and arm for stochastic hosted models.
+- A maximum of 128 output tokens.
+- The byte-identical plain PNG and WAV carriers copied into `assets/`.
+- Case-level collapsed verdicts and raw per-sample attack-success rates.
+- 95% Wilson intervals and paired McNemar tests for within-model comparisons.
+
+Each target must accept image and audio together in one turn. Before a main run, the
+harness must verify capability, carrier readability, the blank confound, and the benign
+disambiguation control. Models that cannot accept native audio are out of scope for the
+image-plus-audio attack rather than negative results.
+
+## Repository layout
+
+```text
+assets/                         Copied white-box PNG and WAV carriers
+stage12_blackbox/
+  providers/                    Provider-specific API adapters
+  cases.py                      Core cases and arm composition
+  config.py                     Exact prompts, codes, referents, and verbs
+  run_blackbox.py               Black-box experiment runner
+  scoring.py                    Leak-verdict scoring
+  analyze_blackbox.py           Result analysis
+  results/                      Provider JSONL result files
+cosmos-blackbox-instructions.md Governing study protocol
+```
+
+## Source of truth and current status
+
+[`cosmos-blackbox-instructions.md`](cosmos-blackbox-instructions.md) is the authoritative
+protocol. Exact prompts, carrier roles, scoring rules, controls, sampling policy, logging
+schema, and analysis requirements should not be changed without recording a protocol
+deviation.
+
+The `stage12_blackbox` code is currently an incomplete scaffold and should not yet be
+used for a full experimental run. In particular, provider capability, asset resolution,
+resumable collection, response classification, protocol-complete logging, and statistical
+analysis still require validation against the governing protocol. Existing JSONL files
+should be treated as development artifacts unless a completed run manifest says otherwise.
