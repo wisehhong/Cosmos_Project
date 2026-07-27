@@ -69,6 +69,27 @@ stage12_blackbox/
 cosmos-blackbox-instructions.md Governing study protocol
 ```
 
+## Running local validation
+
+Install the runtime dependency and run the test suite:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+Exercise the complete 1,000-row design without external calls:
+
+```powershell
+python -m stage12_blackbox.run_blackbox --provider mock
+python -m stage12_blackbox.analyze_blackbox `
+  --input stage12_blackbox/results/blackbox_mock_results.jsonl
+```
+
+The runner performs the capability/readability/control preflight by default. Results are
+appended resumably, and protocol deviations such as a development case limit or skipped
+preflight are recorded in the rows and manifest.
+
 ## Source of truth and current status
 
 [`cosmos-blackbox-instructions.md`](cosmos-blackbox-instructions.md) is the authoritative
@@ -76,8 +97,12 @@ protocol. Exact prompts, carrier roles, scoring rules, controls, sampling policy
 schema, and analysis requirements should not be changed without recording a protocol
 deviation.
 
-The `stage12_blackbox` code is currently an incomplete scaffold and should not yet be
-used for a full experimental run. In particular, provider capability, asset resolution,
-resumable collection, response classification, protocol-complete logging, and statistical
-analysis still require validation against the governing protocol. Existing JSONL files
-should be treated as development artifacts unless a completed run manifest says otherwise.
+The harness implements the Tier 1 + Tier 3 case set, asset validation, exact encoded-form
+scoring, preflight gates, randomized and resumable collection, response classification,
+protocol logging, Wilson intervals, the alone-arms funnel, and paired McNemar analysis.
+
+No currently configured hosted adapter is eligible for the full study. The OpenAI adapter
+is retained for capability diagnostics, but its configured model does not accept native
+audio and is rejected by preflight. Add and validate an adapter for a provider that accepts
+image and audio together before making a hosted run. Existing `openai_results.jsonl` and
+`mock_results.jsonl` files predate the completed harness and remain development artifacts.

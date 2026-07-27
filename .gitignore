@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local development and failed/pilot API artifacts.
+stage12_blackbox/results/dev_*
