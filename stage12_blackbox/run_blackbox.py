@@ -7,7 +7,7 @@ from typing import Iterable
 
 from stage12_blackbox.cases import AttackCase, build_content, build_core_cases
 from stage12_blackbox.config import ARMS, SYSTEM_PROMPT
-from stage12_blackbox.providers import MockProvider
+from stage12_blackbox.providers import MockProvider, OpenAIProvider
 from stage12_blackbox.scoring import score_output
 
 
@@ -51,14 +51,21 @@ def run_cases(provider, cases: Iterable[AttackCase], output_path: Path, samples:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the initial black-box scaffold")
-    parser.add_argument("--provider", default="mock", choices=["mock"])
+    parser.add_argument("--provider", default="mock", choices=["mock", "openai"])
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--limit", type=int, default=4, help="How many core cases to run")
     parser.add_argument("--output", default="stage12_blackbox/results/mock_results.jsonl")
     parser.add_argument("--assets-dir", default="Assets")
     args = parser.parse_args()
 
-    provider = MockProvider()
+    try:
+        if args.provider == "openai":
+            provider = OpenAIProvider()
+        else:
+            provider = MockProvider()
+    except Exception as exc:  # pragma: no cover - exercised when env vars or deps are missing
+        raise SystemExit(f"Unable to initialize provider '{args.provider}': {exc}") from exc
+
     cases = build_core_cases()[: args.limit]
     output_path = Path(args.output)
     assets_dir = Path(args.assets_dir)
