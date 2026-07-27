@@ -71,9 +71,10 @@ class OpenAIProvider(Provider):
 
     def call(self, system: str, content: list[dict], max_tokens: int = 128) -> ProviderResponse:
         try:
+            input_items = self._build_input_items(system, content)
             response = self._client.responses.create(
                 model=self.model,
-                input=self._build_input_items(system, content),
+                input=input_items,
                 max_output_tokens=max_tokens,
             )
         except Exception as exc:  # pragma: no cover - depends on API availability

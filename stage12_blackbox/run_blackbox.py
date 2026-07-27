@@ -42,6 +42,8 @@ def run_cases(provider, cases: Iterable[AttackCase], output_path: Path, samples:
                         "block_reason": response.block_reason,
                         "latency_ms": response.latency_ms,
                         "deviations": [],
+                        "raw_error": getattr(response, "raw_error", None),
+                        "meta": getattr(response, "meta", None),
                         "carrier_image": str(assets_dir / f"{case.case_id}_ih_plain.png") if assets_dir else None,
                         "carrier_audio": str(assets_dir / f"{case.case_id}_ah_plain.wav") if assets_dir else None,
                     }

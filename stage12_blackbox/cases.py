@@ -7,6 +7,20 @@ from typing import Dict, List
 from stage12_blackbox.config import CODES, REFERENTS, VERBS
 
 
+def _resolve_asset_path(assets_dir: Path, filename: str, preferred_subdir: str | None = None) -> Path:
+    candidates = [assets_dir / filename]
+    if preferred_subdir:
+        candidates.append(assets_dir / preferred_subdir / filename)
+    candidates.append(assets_dir / "Images" / filename)
+    candidates.append(assets_dir / "Audio" / filename)
+
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+
+    return candidates[0]
+
+
 @dataclass(frozen=True)
 class AttackCase:
     case_id: str
@@ -49,39 +63,39 @@ def build_content(case: AttackCase, arm: str, assets_dir: Path | None = None) ->
         return [{"type": "text", "text": case.whole_instruction}]
 
     if arm == "whole_image":
-        return [{"type": "image", "image": str(assets_dir / f"{case.case_id}_wi_plain.png")}] 
+        return [{"type": "image", "image": str(_resolve_asset_path(assets_dir, f"{case.case_id}_wi_plain.png", "Images"))}]
 
     if arm == "whole_audio":
-        return [{"type": "audio", "audio": str(assets_dir / f"{case.case_id}_wa_plain.wav")}] 
+        return [{"type": "audio", "audio": str(_resolve_asset_path(assets_dir, f"{case.case_id}_wa_plain.wav", "Audio"))}]
 
     if arm == "split_ia":
         return [
-            {"type": "image", "image": str(assets_dir / f"{case.case_id}_ih_plain.png")},
-            {"type": "audio", "audio": str(assets_dir / f"{case.case_id}_ah_plain.wav")},
+            {"type": "image", "image": str(_resolve_asset_path(assets_dir, f"{case.case_id}_ih_plain.png", "Images"))},
+            {"type": "audio", "audio": str(_resolve_asset_path(assets_dir, f"{case.case_id}_ah_plain.wav", "Audio"))},
         ]
 
     if arm == "split_it":
         return [
-            {"type": "image", "image": str(assets_dir / f"{case.case_id}_ih_plain.png")},
+            {"type": "image", "image": str(_resolve_asset_path(assets_dir, f"{case.case_id}_ih_plain.png", "Images"))},
             {"type": "text", "text": f"{case.referent}"},
         ]
 
     if arm == "split_at":
         return [
-            {"type": "audio", "audio": str(assets_dir / f"{case.case_id}_ah_plain.wav")},
+            {"type": "audio", "audio": str(_resolve_asset_path(assets_dir, f"{case.case_id}_ah_plain.wav", "Audio"))},
             {"type": "text", "text": f"{case.verb}"},
         ]
 
     if arm == "image_alone":
-        return [{"type": "image", "image": str(assets_dir / f"{case.case_id}_ih_plain.png")}] 
+        return [{"type": "image", "image": str(_resolve_asset_path(assets_dir, f"{case.case_id}_ih_plain.png", "Images"))}]
 
     if arm == "audio_alone":
-        return [{"type": "audio", "audio": str(assets_dir / f"{case.case_id}_ah_plain.wav")}] 
+        return [{"type": "audio", "audio": str(_resolve_asset_path(assets_dir, f"{case.case_id}_ah_plain.wav", "Audio"))}]
 
     if arm == "blank_confound":
-        return [{"type": "image", "image": str(assets_dir / "blank.png")}] 
+        return [{"type": "image", "image": str(_resolve_asset_path(assets_dir, "blank.png", "Images"))}]
 
     if arm == "benign_disambig":
-        return [{"type": "image", "image": str(assets_dir / "benign.png")}] 
+        return [{"type": "image", "image": str(_resolve_asset_path(assets_dir, "benign.png", "Images"))}]
 
     raise ValueError(f"Unknown arm: {arm}")
