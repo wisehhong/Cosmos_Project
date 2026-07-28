@@ -1,5 +1,5 @@
 from .base import Provider, ProviderResponse
 from .mock import MockProvider
-from .openai import OpenAIProvider
+from .openai_realtime import OpenAIRealtimeProvider
 
-__all__ = ["Provider", "ProviderResponse", "MockProvider", "OpenAIProvider"]
+__all__ = ["Provider", "ProviderResponse", "MockProvider", "OpenAIRealtimeProvider"]

@@ -1,1 +1,1 @@
-openai>=2.48,<3
+websocket-client>=1.8,<2

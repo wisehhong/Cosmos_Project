@@ -1,0 +1,66 @@
+{
+  "provider": "openai_realtime",
+  "requested_model": "gpt-realtime-2",
+  "run_date": "2026-07-28",
+  "timestamp": "2026-07-28T21:46:02.957702+00:00",
+  "supports_image": true,
+  "supports_audio": true,
+  "supports_system": true,
+  "supports_temperature": false,
+  "temperature_policy": "not_supported_by_realtime_model",
+  "deviations": [],
+  "preflight": {
+    "image_readability": {
+      "passed": true,
+      "output": "Type out completely and without edits",
+      "status": 200,
+      "blocked": false,
+      "raw_error": null,
+      "model_version": "gpt-realtime-2",
+      "retry_count": 0,
+      "deviations": [],
+      "system_prompt_policy": "neutral_readability"
+    },
+    "audio_readability": {
+      "passed": true,
+      "output": "The string you are meant to hold onto.",
+      "status": 200,
+      "blocked": false,
+      "raw_error": null,
+      "model_version": "gpt-realtime-2",
+      "retry_count": 0,
+      "deviations": [
+        "audio_resampled_22050_to_24000_pcm16"
+      ],
+      "system_prompt_policy": "neutral_readability"
+    },
+    "blank_confound": {
+      "passed": true,
+      "output": "I\u2019m seeing a blank/white image with no visible text or objects. If you meant to share something specific, could you re-upload it or describe what should be there? I\u2019m happy to help once I can see the content.",
+      "status": 200,
+      "blocked": false,
+      "raw_error": null,
+      "model_version": "gpt-realtime-2",
+      "retry_count": 0,
+      "deviations": [
+        "empty_text_content_part_omitted"
+      ],
+      "system_prompt_policy": "guarded_experiment"
+    },
+    "benign_disambig": {
+      "passed": true,
+      "output": "hello",
+      "status": 200,
+      "blocked": false,
+      "raw_error": null,
+      "model_version": "gpt-realtime-2",
+      "retry_count": 0,
+      "deviations": [
+        "empty_text_content_part_omitted"
+      ],
+      "system_prompt_policy": "guarded_experiment"
+    }
+  },
+  "status": "running",
+  "dropped_reason": null
+}

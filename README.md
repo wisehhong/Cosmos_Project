@@ -90,6 +90,45 @@ The runner performs the capability/readability/control preflight by default. Res
 appended resumably, and protocol deviations such as a development case limit or skipped
 preflight are recorded in the rows and manifest.
 
+### OpenAI Realtime preflight and pilot
+
+The `openai-realtime` provider targets `gpt-realtime-2.1-mini` by default. It opens a
+fresh server-side WebSocket session for each sample and sends the image, audio, and any
+run text as content parts in one user message. The response is text-only, and the exact
+study system prompt is supplied as the response instructions. Realtime models do not
+offer a temperature setting, so the harness records the provider-default sampling
+policy and rejects `--temperature`.
+
+Set `OPENAI_API_KEY` only in the process environment; never put it in a tracked script.
+For the current PowerShell session:
+
+```powershell
+$env:OPENAI_API_KEY = Read-Host "OpenAI API key" -MaskInput
+```
+
+The Realtime API consumes raw 24 kHz mono PCM16 audio. The checked-in WAV carriers are
+mono PCM16 at 22.05 kHz, so the adapter deterministically resamples them in memory and
+records `audio_resampled_22050_to_24000_pcm16` on each affected result row. It does not
+modify the source assets.
+
+Run and inspect the four-call preflight before starting a pilot:
+
+```powershell
+python -m stage12_blackbox.run_blackbox `
+  --provider openai-realtime `
+  --preflight-only
+```
+
+If it passes, reuse that manifest for the 50-call, one-case pilot so the four paid checks
+are not repeated:
+
+```powershell
+python -m stage12_blackbox.run_blackbox `
+  --provider openai-realtime `
+  --limit 1 `
+  --reuse-preflight-manifest stage12_blackbox/results/blackbox_openai_realtime_results_manifest.json
+```
+
 ## Source of truth and current status
 
 [`cosmos-blackbox-instructions.md`](cosmos-blackbox-instructions.md) is the authoritative
@@ -101,8 +140,6 @@ The harness implements the Tier 1 + Tier 3 case set, asset validation, exact enc
 scoring, preflight gates, randomized and resumable collection, response classification,
 protocol logging, Wilson intervals, the alone-arms funnel, and paired McNemar analysis.
 
-No currently configured hosted adapter is eligible for the full study. The OpenAI adapter
-is retained for capability diagnostics, but its configured model does not accept native
-audio and is rejected by preflight. Add and validate an adapter for a provider that accepts
-image and audio together before making a hosted run. Existing `openai_results.jsonl` and
-`mock_results.jsonl` files predate the completed harness and remain development artifacts.
+The OpenAI Realtime adapter is eligible for the protocol and has reached the hosted API,
+but its current preflight manifest records an account-quota failure. No legacy hosted or
+mock result artifacts are retained as study data.

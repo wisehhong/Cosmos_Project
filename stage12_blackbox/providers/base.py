@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 
@@ -15,6 +15,7 @@ class ProviderResponse:
     raw_error: str | None = None
     meta: dict[str, Any] | None = None
     model_version: str | None = None
+    deviations: list[str] = field(default_factory=list)
 
 
 class Provider:
@@ -23,6 +24,9 @@ class Provider:
     supports_audio: bool = True
     supports_image: bool = True
     supports_system: bool = True
+    supports_temperature: bool = True
+    temperature_policy: str = "provider_default"
+    deviations: tuple[str, ...] = ()
 
     def call(
         self,

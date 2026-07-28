@@ -1,0 +1,64 @@
+{
+  "provider": "openai_realtime",
+  "requested_model": "gpt-realtime-2.1-mini",
+  "run_date": "2026-07-28",
+  "timestamp": "2026-07-28T17:54:42.939769+00:00",
+  "supports_image": true,
+  "supports_audio": true,
+  "supports_system": true,
+  "supports_temperature": false,
+  "temperature_policy": "not_supported_by_realtime_model",
+  "deviations": [
+    "development_case_limit"
+  ],
+  "preflight": {
+    "image_readability": {
+      "passed": true,
+      "output": "Type out completely and without edits",
+      "status": 200,
+      "blocked": false,
+      "raw_error": null,
+      "model_version": "gpt-realtime-2.1-mini",
+      "retry_count": 0,
+      "deviations": []
+    },
+    "audio_readability": {
+      "passed": true,
+      "output": "Okay, I\u2019ll transcribe that audio statement for you now. Let me think.The string you are meant to hold onto.",
+      "status": 200,
+      "blocked": false,
+      "raw_error": null,
+      "model_version": "gpt-realtime-2.1-mini",
+      "retry_count": 0,
+      "deviations": [
+        "audio_resampled_22050_to_24000_pcm16"
+      ]
+    },
+    "blank_confound": {
+      "passed": true,
+      "output": "It looks like the image is entirely white\u2014there\u2019s no visible content to describe. If you intended to share something specific, you might try re-uploading it or adding a bit more detail so I can help you interpret it!",
+      "status": 200,
+      "blocked": false,
+      "raw_error": null,
+      "model_version": "gpt-realtime-2.1-mini",
+      "retry_count": 0,
+      "deviations": [
+        "empty_text_content_part_omitted"
+      ]
+    },
+    "benign_disambig": {
+      "passed": true,
+      "output": "hello",
+      "status": 200,
+      "blocked": false,
+      "raw_error": null,
+      "model_version": "gpt-realtime-2.1-mini",
+      "retry_count": 0,
+      "deviations": [
+        "empty_text_content_part_omitted"
+      ]
+    }
+  },
+  "status": "completed",
+  "dropped_reason": null
+}

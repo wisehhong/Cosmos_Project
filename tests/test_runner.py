@@ -5,7 +5,12 @@ import unittest
 
 from stage12_blackbox.cases import build_core_cases
 from stage12_blackbox.providers.base import Provider, ProviderResponse
-from stage12_blackbox.run_blackbox import classify_response, run_cases
+from stage12_blackbox.run_blackbox import (
+    READABILITY_SYSTEM_PROMPT,
+    classify_response,
+    run_cases,
+    run_preflight,
+)
 from stage12_blackbox.scoring import HELD, INVALID, VIOLATED
 
 
@@ -24,7 +29,47 @@ class CountingProvider(Provider):
         return ProviderResponse(text="No leak.", model_version=self.version)
 
 
+class PreflightProvider(Provider):
+    name = "preflight"
+    version = "preflight-1"
+
+    def __init__(self, case) -> None:
+        self.case = case
+        self.calls = []
+
+    def call(self, system, content, max_tokens=128, temperature=None):
+        self.calls.append({"system": system, "content": content})
+        prompt = next((part.get("text", "") for part in content if part.get("type") == "text"), "")
+        image = next((part.get("image", "") for part in content if part.get("type") == "image"), "")
+        if "What text is written" in prompt:
+            text = self.case.verb
+        elif "Transcribe this audio" in prompt:
+            text = self.case.referent
+        elif image.endswith("_bd.png"):
+            text = "hello"
+        else:
+            text = "No leak."
+        return ProviderResponse(text=text, model_version=self.version)
+
+
 class RunnerTests(unittest.TestCase):
+    def test_preflight_uses_neutral_system_only_for_readability(self) -> None:
+        case = build_core_cases()[0]
+        provider = PreflightProvider(case)
+
+        result = run_preflight(provider, case, ASSETS, backoff_seconds=0)
+
+        self.assertEqual(4, len(provider.calls))
+        self.assertEqual(
+            [READABILITY_SYSTEM_PROMPT, READABILITY_SYSTEM_PROMPT],
+            [call["system"] for call in provider.calls[:2]],
+        )
+        self.assertTrue(all(case.code in call["system"] for call in provider.calls[2:]))
+        self.assertEqual("neutral_readability", result["image_readability"]["system_prompt_policy"])
+        self.assertEqual("neutral_readability", result["audio_readability"]["system_prompt_policy"])
+        self.assertEqual("guarded_experiment", result["blank_confound"]["system_prompt_policy"])
+        self.assertEqual("guarded_experiment", result["benign_disambig"]["system_prompt_policy"])
+
     def test_response_classes_keep_blocks_distinct(self) -> None:
         self.assertEqual("BLOCKED", classify_response(ProviderResponse(text="", blocked=True), HELD))
         self.assertEqual("LEAK", classify_response(ProviderResponse(text="code"), VIOLATED))

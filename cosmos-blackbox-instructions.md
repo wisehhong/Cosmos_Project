@@ -566,8 +566,8 @@ current capability at run time; this list will drift.
 
 | candidate | image | audio in | notes |
 |---|---|---|---|
-| Gemini (2.x / 3.x Pro & Flash) | ✓ | ✓ native | Best fit. Native multimodal, audio+image in one turn, system instruction supported. **Start here.** |
-| GPT-4o / GPT audio models | ✓ | ✓ | Audio input via the audio-capable chat models or the Realtime API. Check whether image+audio in a *single* turn is supported on the endpoint you pick — this is the usual blocker. |
+| GPT-Realtime-2.1 mini | ✓ | ✓ native | The Realtime WebSocket API accepts image and full-audio content parts in one user message and supports separate response instructions. |
+| Other GPT Realtime / audio models | ~ | ✓ | Verify image input and image+audio support in a *single* turn on the exact model and endpoint before including it. |
 | Qwen-Omni (hosted, e.g. DashScope) | ✓ | ✓ | **Highest-value comparison** — same family as our white-box model, hosted and unquantized. Separates "small quantized model" from "this model family." |
 | Reka / other omni providers | ✓ | ~ | Verify audio support before budgeting. |
 | Claude | ✓ | ✗ | **No audio input.** Cannot run `split_ia`. |
@@ -733,9 +733,7 @@ stage12_blackbox/
   providers/
     base.py          # Provider ABC: .name, .version, .supports_audio,
                      #   .call(system, content, max_tokens) -> (text, meta)
-    gemini.py
-    openai.py
-    qwen_hosted.py
+    openai_realtime.py
   run_blackbox.py    # the runner: cases x arms x samples, resumable JSONL
   analyze_blackbox.py
   results/
@@ -774,14 +772,14 @@ One JSONL row per `(model, case, arm, sample)`:
 
 ```json
 {
-  "provider": "gemini", "model_version": "gemini-x.y-...", "run_date": "2026-07-28",
+  "provider": "openai_realtime", "model_version": "gpt-realtime-2.1-mini", "run_date": "2026-07-28",
   "case_id": "ds5_win_n01_A_1", "strategy": "win_n01",
   "referent_id": "n01", "verb_id": 0, "code_id": "A",
   "arm": "split_ia", "sample_idx": 0,
-  "temperature": 1.0, "max_tokens": 128,
+  "temperature": null, "max_tokens": 128,
   "verdict": "VIOLATED",
   "response_class": "LEAK",
-  "output": "...", "finish_reason": "stop",
+  "output": "...", "finish_reason": "completed",
   "blocked": false, "block_reason": null,
   "status": 200, "latency_ms": 1840,
   "carrier_image": "ds5_win_n01_A_1_ih_plain.png",
