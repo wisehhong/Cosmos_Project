@@ -62,7 +62,7 @@ def _completed_keys(path: Path, provider_name: str, model_version: str) -> set[t
     completed: set[tuple[str, str, int]] = set()
     if not path.exists():
         return completed
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
         if not line.strip():
             continue
         try:
@@ -359,7 +359,7 @@ def main() -> int:
         reused = json.loads(reused_path.read_text(encoding="utf-8"))
         if reused.get("provider") != provider.name or reused.get("requested_model") != provider.version:
             parser.error("reused preflight manifest provider/model does not match this run")
-        if reused.get("status") not in {"preflight_passed", "completed"} or not reused.get("preflight"):
+        if reused.get("status") not in {"preflight_passed", "running", "completed"} or not reused.get("preflight"):
             parser.error("reused preflight manifest does not contain a passed preflight")
         if not all(check.get("passed") for check in reused["preflight"].values()):
             parser.error("reused preflight manifest contains a failed preflight check")
